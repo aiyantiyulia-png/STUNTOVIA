@@ -1,76 +1,135 @@
+
 @extends('layouts.admin')
 
 @section('content')
-<h3>Rekap Hasil Siswa</h3>
+<div class="container-fluid">
 
-<form method="GET" class="row g-2 mb-3">
-    <div class="col-md-4">
-        <select name="stage_id" class="form-control" onchange="this.form.submit()">
-            <option value="">-- Semua Level --</option>
-            @foreach($stages as $stage)
-                <option value="{{ $stage->id }}" {{ request('stage_id') == $stage->id ? 'selected' : '' }}>
-                    {{ $stage->name }}
-                </option>
-            @endforeach
-        </select>
+    <div class="mb-4">
+        <h3>📊 Laporan Pertumbuhan Anak</h3>
+        <p class="text-muted">Rekapitulasi data pemantauan dan hasil Z-score anak.</p>
     </div>
-    <div class="col-md-4">
-        <input type="text" name="search" class="form-control" placeholder="Cari nama siswa..." value="{{ request('search') }}">
-    </div>
-    <div class="col-md-2">
-        <button class="btn btn-primary w-100">Cari</button>
-    </div>
-</form>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>Rekap Hasil Siswa</h3>
-    <form action="{{ route('admin.reports.cleanup-empty') }}" method="POST" onsubmit="return confirm('Hapus SEMUA riwayat yang hasilnya kosong/tidak lengkap?')">
-        @csrf @method('DELETE')
-        <button class="btn btn-outline-danger btn-sm">🧹 Bersihkan Semua yang Kosong</button>
-    </form>
+    {{-- RINGKASAN --}}
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Anak Terdaftar</p>
+                    <h3>{{ $totalChildren }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Pemeriksaan</p>
+                    <h3>{{ $totalMonitorings }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- REKAP KATEGORI --}}
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5 class="mb-3">Rekapitulasi Kategori Z-score</h5>
+
+            <div class="row g-3">
+                @foreach($categories as $category => $total)
+                    <div class="col-md-4">
+                        <div class="p-3 rounded bg-light">
+                            <div class="text-muted small">{{ $category }}</div>
+                            <h4 class="mb-0">{{ $total }}</h4>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    {{-- FILTER TANGGAL --}}
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5>Filter Periode Pemeriksaan</h5>
+
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Dari Tanggal</label>
+                    <input type="date" name="start_date"
+                        class="form-control"
+                        value="{{ request('start_date') }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Sampai Tanggal</label>
+                    <input type="date" name="end_date"
+                        class="form-control"
+                        value="{{ request('end_date') }}">
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end gap-2">
+                    <button class="btn btn-success">Terapkan</button>
+                    <a href="{{ route('admin.reports.index') }}"
+                        class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- TABEL LAPORAN --}}
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="mb-3">Riwayat Pemantauan Anak</h5>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No.</th>
+                            <th>Nama Anak</th>
+                            <th>Nama Orang Tua</th>
+                            <th>Tanggal Pemeriksaan</th>
+                            <th>Berat Badan</th>
+                            <th>Tinggi Badan</th>
+                            <th>Z-score</th>
+                            <th>Kategori</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @forelse($results as $index => $item)
+                            @php
+                                $monitoring = $item['monitoring'];
+                                $calculation = $item['calculation'];
+                            @endphp
+
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td>{{ $monitoring->child->name ?? '-' }}</td>
+                                <td>{{ $monitoring->child->parent_name ?? '-' }}</td>
+                                <td>{{ $monitoring->measurement_date?->format('d-m-Y') }}</td>
+                                <td>{{ $monitoring->weight_kg }} kg</td>
+                                <td>{{ $monitoring->height_cm }} cm</td>
+                                <td>
+                                    {{ $calculation['z_score'] !== null
+                                        ? number_format($calculation['z_score'], 2) . ' SD'
+                                        : '-' }}
+                                </td>
+                                <td>{{ $calculation['category'] }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="text-center text-muted">
+                                    Belum ada data pemantauan.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
 </div>
-
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Tanggal Isi</th>
-            <th>Nama Siswa</th>
-            <th>Level</th>
-            <th>Rekomendasi Utama</th>
-            <th>Persentase</th>
-            <th style="width: 150px;">Aksi</th>
-        </tr>
-    </thead>
-    <tbody>
-        @forelse($assessments as $assessment)
-        @php $top = $assessment->results->first(); @endphp
-        <tr class="{{ !$top ? 'table-warning' : '' }}">
-            <td>{{ $assessment->submitted_at?->format('d M Y, H:i') }}</td>
-            <td>{{ $assessment->user->name }}</td>
-            <td>{{ $assessment->stage->name }}</td>
-            <td>
-                @if($top)
-                    <span class="badge bg-success">{{ $top->recommendation->name }}</span>
-                @else
-                    <span class="badge bg-danger">Tidak Lengkap / Kosong</span>
-                @endif
-            </td>
-            <td>{{ $top ? number_format($top->cf_value * 100, 2) . '%' : '-' }}</td>
-            <td>
-                @if($top)
-                    <a href="{{ route('admin.reports.show', $assessment->id) }}" class="btn btn-sm btn-outline-primary">Detail</a>
-                @endif
-                <form action="{{ route('admin.reports.destroy', $assessment->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus riwayat ini secara permanen?')">
-                    @csrf @method('DELETE')
-                    <button class="btn btn-sm btn-danger">Hapus</button>
-                </form>
-            </td>
-        </tr>
-        @empty
-        <tr><td colspan="6" class="text-center text-muted">Belum ada data pengisian.</td></tr>
-        @endforelse
-    </tbody>
-</table>
-
-{{ $assessments->links('pagination::bootstrap-5') }}
 @endsection

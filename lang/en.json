@@ -1,0 +1,31 @@
+
+{
+    "dashboard": "Dashboard",
+    "home": "Home",
+    "child_data": "Child Data",
+    "monitoring": "Growth Monitoring",
+    "results": "Z-Score Results",
+    "recommendations": "Recommendations",
+    "education": "Education",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Log Out",
+    "welcome": "Welcome",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "add": "Add",
+    "search": "Search",
+    "back": "Back",
+    "close": "Close",
+    "read_more": "Read More",
+    "loading": "Loading...",
+    "no_data": "No data available",
+    "language": "Language",
+    "indonesian": "Indonesian",
+    "english": "English",
+    "main_menu": "MAIN MENU",
+    "subtitle": "Monitor your child's growth with STUNTOVIA"
+
+}

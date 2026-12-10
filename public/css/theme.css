@@ -359,3 +359,117 @@ select.form-select option {
 .theme-toggle-btn:hover {
     border-color: var(--accent-blue);
 }
+
+/* =========================================
+   STUNTOVIA — GREEN & WHITE THEME
+   ========================================= */
+
+:root {
+    --bg-base: #f4f9f5;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #edf6ef;
+    --bg-elevated: #dcefe1;
+
+    --border-subtle: #d5e7d9;
+
+    --text-primary: #263b2d;
+    --text-muted: #718477;
+
+    --accent-cyan: #198754;
+    --accent-purple: #2e9b5c;
+    --accent-blue: #2e9b5c;
+    --accent-green: #42ad70;
+
+    --gradient-main: linear-gradient(135deg, #198754, #42ad70);
+    --shadow-glow: 0 4px 18px rgba(25, 135, 84, 0.10);
+}
+
+/* Background */
+body {
+    background: #f4f9f5;
+    color: var(--text-primary);
+}
+
+/* Navbar */
+.navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #dce9df;
+}
+
+.navbar .nav-link {
+    color: #31543c !important;
+}
+
+.navbar .nav-link:hover {
+    color: #198754 !important;
+}
+
+/* Cards */
+.card {
+    background: #ffffff;
+    border: 1px solid #dce9df;
+    color: #263b2d;
+}
+
+.card-header {
+    background: #edf6ef !important;
+    color: #198754;
+    border-bottom: 1px solid #dce9df;
+}
+
+.card-body {
+    color: #263b2d;
+}
+
+/* Buttons */
+.btn-primary {
+    background: #198754;
+    border-color: #198754;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.btn-primary:hover {
+    background: #146c43;
+    border-color: #146c43;
+}
+
+/* Form */
+.form-control,
+.form-select {
+    background: #ffffff;
+    color: #263b2d;
+    border: 1px solid #cbded0;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: #ffffff;
+    color: #263b2d;
+    border-color: #42ad70;
+    box-shadow: 0 0 0 3px rgba(66, 173, 112, 0.15);
+}
+
+/* Links */
+a {
+    color: #198754;
+}
+
+a:hover {
+    color: #146c43;
+}
+
+/* Light theme */
+[data-theme="light"] {
+    --bg-base: #f4f9f5;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #edf6ef;
+    --bg-elevated: #dcefe1;
+    --text-primary: #263b2d;
+    --text-muted: #718477;
+    --accent-blue: #2e9b5c;
+    --accent-purple: #2e9b5c;
+    --accent-cyan: #198754;
+    --accent-green: #42ad70;
+    --gradient-main: linear-gradient(135deg, #198754, #42ad70);
+}

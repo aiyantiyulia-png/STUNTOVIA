@@ -12,7 +12,7 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::where('role', 'user')->withCount('assessments');
+       $query = User::where('role', 'user');
 
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
@@ -32,24 +32,24 @@ class UserController extends Controller
     }
 
     public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8',
-            'jurusan' => 'required|in:rpl,tpm',
-        ]);
+{
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email',
+        'password' => 'required|string|min:8',
+    ]);
 
-        User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'jurusan' => $validated['jurusan'],
-            'role' => 'user',
-        ]);
+    User::create([
+        'name' => $validated['name'],
+        'email' => $validated['email'],
+        'password' => Hash::make($validated['password']),
+        'role' => 'user',
+    ]);
 
-        return redirect()->route('admin.users.index')->with('success', 'Akun siswa berhasil dibuat.');
-    }
+    return redirect()
+        ->route('admin.users.index')
+        ->with('success', 'Pengguna berhasil ditambahkan.');
+}
 
     public function edit(User $user)
     {
@@ -57,26 +57,26 @@ class UserController extends Controller
     }
 
     public function update(Request $request, User $user)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'jurusan' => 'required|in:rpl,tpm',
-            'password' => 'nullable|string|min:8',
-        ]);
+{
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email,' . $user->id,
+        'password' => 'nullable|string|min:8',
+    ]);
 
-        $user->name = $validated['name'];
-        $user->email = $validated['email'];
-        $user->jurusan = $validated['jurusan'];
+    $user->name = $validated['name'];
+    $user->email = $validated['email'];
 
-        if (!empty($validated['password'])) {
-            $user->password = Hash::make($validated['password']);
-        }
-
-        $user->save();
-
-        return redirect()->route('admin.users.index')->with('success', 'Akun siswa berhasil diperbarui.');
+    if (!empty($validated['password'])) {
+        $user->password = Hash::make($validated['password']);
     }
+
+    $user->save();
+
+    return redirect()
+        ->route('admin.users.index')
+        ->with('success', 'Data pengguna berhasil diperbarui.');
+}
 
     public function toggleActive(User $user)
     {
@@ -91,10 +91,6 @@ class UserController extends Controller
     {
         if ($user->id === Auth::id()) {
             return back()->with('error', 'Tidak bisa menghapus akun sendiri.');
-        }
-
-        if ($user->assessments()->exists()) {
-            return back()->with('error', 'Siswa ini punya riwayat pengisian kuisioner. Nonaktifkan saja, jangan dihapus, supaya data laporan tetap utuh.');
         }
 
         $user->delete();

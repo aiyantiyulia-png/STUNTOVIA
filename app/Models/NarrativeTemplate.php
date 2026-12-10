@@ -6,10 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class NarrativeTemplate extends Model
 {
-    protected $fillable = ['recommendation_id', 'type', 'content', 'is_active'];
+    protected $fillable = [
+        'type',
+        'content',
+        'is_active',
+    ];
 
-    public function recommendation()
-    {
-        return $this->belongsTo(Recommendation::class);
-    }
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
 }

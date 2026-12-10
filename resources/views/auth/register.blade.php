@@ -1,91 +1,361 @@
+
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Register') }}</div>
 
-                <div class="card-body">
-                    <form method="POST" action="{{ route('register') }}">
-                        @csrf
+<style>
+    body {
+        background: #f4f8f4 !important;
+        color: #34483d;
+    }
 
-                        <div class="row mb-3">
-                            <label for="name" class="col-md-4 col-form-label text-md-end">{{ __('Name') }}</label>
+    .register-wrapper {
+        min-height: calc(100vh - 70px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 15px;
+    }
 
-                            <div class="col-md-6">
-                                <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required autocomplete="name" autofocus>
+    .register-card {
+        width: 100%;
+        max-width: 460px;
+        background: #fff;
+        border: 1px solid #e3ece3;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(49,92,67,.08);
+    }
 
-                                @error('name')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
+    .register-header {
+        text-align: center;
+        padding: 28px 25px 12px;
+    }
 
-                        <div class="row mb-3">
-                            <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Email Address') }}</label>
+    .register-logo {
+        font-size: 27px;
+        margin-bottom: 8px;
+    }
 
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email">
+    .register-header h3 {
+        color: #315c43;
+        font-size: 23px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
 
-                                @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
+    .register-header p {
+        color: #89958c;
+        font-size: 12px;
+        margin: 0;
+    }
 
-                        <div class="row mb-3">
-                            <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Password') }}</label>
+    .register-body {
+        padding: 20px 30px 28px;
+    }
 
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="new-password">
+    .register-group {
+        margin-bottom: 16px;
+    }
 
-                                @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
+    .register-label {
+        display: block;
+        color: #52665a;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
 
-                        <div class="row mb-3">
-                            <label for="password-confirm" class="col-md-4 col-form-label text-md-end">{{ __('Confirm Password') }}</label>
+    .register-input {
+        width: 100%;
+        height: 43px;
+        border: 1px solid #dce7dc;
+        border-radius: 9px;
+        padding: 10px 13px;
+        font-size: 12px;
+        color: #34483d;
+        background: #fbfdfb;
+        outline: none;
+        transition: .2s;
+    }
 
-                            <div class="col-md-6">
-                                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required autocomplete="new-password">
-                            </div>
-                        </div>
+    .register-input:focus {
+        border-color: #789b7c;
+        box-shadow: 0 0 0 3px rgba(120,155,124,.12);
+        background: #fff;
+    }
 
-                        <div class="row mb-3">
-                            <label for="jurusan" class="col-md-4 col-form-label text-md-end">{{ __('Jurusan') }}</label>
-                            <div class="col-md-6">
-                                <select id="jurusan" class="form-select @error('jurusan') is-invalid @enderror" name="jurusan" required>
-                                    <option value="">-- Pilih Jurusan --</option>
-                                    <option value="rpl" {{ old('jurusan') == 'rpl' ? 'selected' : '' }}>RPL (Rekayasa Perangkat Lunak)</option>
-                                    <option value="tpm" {{ old('jurusan') == 'tpm' ? 'selected' : '' }}>TPM (Teknik Permesinan)</option>
-                                </select>
-                                @error('jurusan')
-                                    <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                                @enderror
-                            </div>
-                        </div>
+    .password-wrapper {
+        position: relative;
+    }
 
-                        <div class="row mb-0">
-                            <div class="col-md-6 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Register') }}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+    .password-wrapper .register-input {
+        padding-right: 45px;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 25px;
+        height: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        background: transparent;
+        color: #718078;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .toggle-password:hover {
+        color: #315c43;
+    }
+
+    .toggle-password svg {
+        width: 20px;
+        height: 20px;
+        display: block;
+    }
+
+    .register-button {
+        width: 100%;
+        border: none;
+        background: #63866b;
+        color: #fff;
+        padding: 12px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s;
+        margin-top: 5px;
+    }
+
+    .register-button:hover {
+        background: #4d7055;
+        transform: translateY(-1px);
+    }
+
+    .register-footer {
+        text-align: center;
+        margin-top: 20px;
+        color: #89958c;
+        font-size: 11px;
+    }
+
+    .register-footer a {
+        color: #52745a;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .register-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .register-error {
+        color: #c34d4d;
+        font-size: 11px;
+        display: block;
+        margin-top: 6px;
+    }
+
+    @media(max-width: 480px) {
+        .register-body {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="register-wrapper">
+
+    <div class="register-card">
+
+       <div class="register-logo">
+    <img src="{{ asset('images/logo-stuntovia.jpeg') }}"
+         alt="Logo STUNTOVIA"
+         style="height: 80px; width: auto;">
+</div>
+<h3>STUNTOVIA</h3>
+<p>Buat akun untuk mulai memantau pertumbuhan anak.</p>
+
+        <div class="register-body">
+
+            <form method="POST" action="{{ route('register') }}">
+                @csrf
+
+                <!-- NAMA LENGKAP -->
+                <div class="register-group">
+                    <label for="name" class="register-label">
+                        Nama Lengkap
+                    </label>
+
+                    <input
+                        id="name"
+                        type="text"
+                        name="name"
+                        value="{{ old('name') }}"
+                        class="register-input @error('name') is-invalid @enderror"
+                        placeholder="Masukkan nama lengkap"
+                        required
+                        autocomplete="name"
+                        autofocus
+                    >
+
+                    @error('name')
+                        <span class="register-error">{{ $message }}</span>
+                    @enderror
                 </div>
-            </div>
+
+                <!-- EMAIL -->
+                <div class="register-group">
+                    <label for="email" class="register-label">
+                        Email
+                    </label>
+
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        class="register-input @error('email') is-invalid @enderror"
+                        placeholder="Masukkan email"
+                        required
+                        autocomplete="email"
+                    >
+
+                    @error('email')
+                        <span class="register-error">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <!-- KATA SANDI -->
+                <div class="register-group">
+                    <label for="password" class="register-label">
+                        Kata Sandi
+                    </label>
+
+                    <div class="password-wrapper">
+                        <input
+                            id="password"
+                            type="password"
+                            name="password"
+                            class="register-input @error('password') is-invalid @enderror"
+                            placeholder="Buat kata sandi"
+                            required
+                            autocomplete="new-password"
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('password', this)"
+                            aria-label="Lihat kata sandi"
+                            title="Lihat kata sandi"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    @error('password')
+                        <span class="register-error">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <!-- KONFIRMASI KATA SANDI -->
+                <div class="register-group">
+                    <label for="password-confirm" class="register-label">
+                        Konfirmasi Kata Sandi
+                    </label>
+
+                    <div class="password-wrapper">
+                        <input
+                            id="password-confirm"
+                            type="password"
+                            name="password_confirmation"
+                            class="register-input"
+                            placeholder="Masukkan ulang kata sandi"
+                            required
+                            autocomplete="new-password"
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('password-confirm', this)"
+                            aria-label="Lihat konfirmasi kata sandi"
+                            title="Lihat konfirmasi kata sandi"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TOMBOL DAFTAR -->
+                <button type="submit" class="register-button">
+                    Daftar Akun
+                </button>
+
+                <div class="register-footer">
+                    Sudah punya akun?
+                    <a href="{{ route('login') }}">Masuk</a>
+                </div>
+
+            </form>
+
         </div>
     </div>
+
 </div>
+
+<script>
+    function togglePassword(inputId, button) {
+        const input = document.getElementById(inputId);
+
+        if (input.type === 'password') {
+            input.type = 'text';
+
+            button.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3l18 18"/>
+                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                    <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3 3.8"/>
+                    <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/>
+                </svg>`;
+
+            button.setAttribute('aria-label', 'Sembunyikan kata sandi');
+            button.title = 'Sembunyikan kata sandi';
+
+        } else {
+            input.type = 'password';
+
+            button.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>`;
+
+            button.setAttribute('aria-label', 'Lihat kata sandi');
+            button.title = 'Lihat kata sandi';
+        }
+    }
+</script>
+
 @endsection

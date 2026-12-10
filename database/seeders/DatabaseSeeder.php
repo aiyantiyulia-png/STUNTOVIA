@@ -14,16 +14,12 @@ class DatabaseSeeder extends Seeder
      * Seed the application's database.
      */
     public function run(): void
-    {
-         $this->call([
-        // AdminUserSeeder::class,
-        RecommendationSeeder::class,
-        StageSeeder::class,
-        CriterionCategorySeeder::class,
-        // CriterionSeeder::class,
-        // NarrativeTemplateSeeder::class,
-        // CfRuleReasoningSeeder::class,
-        // QuestionnaireLevel1Seeder::class,
-        ]);
-    }
+{
+    $this->call([
+        // Seeder SPK lama
+        // RecommendationSeeder::class,
+        // StageSeeder::class,
+        // CriterionCategorySeeder::class,
+    ]);
+}
 }

@@ -24,9 +24,4 @@ class Criterion extends Model
     {
         return $this->hasMany(CriterionValue::class);
     }
-
-    public function cfRules()
-    {
-        return $this->hasMany(CriterionCfRule::class);
-    }
 }

@@ -3,80 +3,75 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Assessment;
-use App\Models\Stage;
+use App\Models\Child;
+use App\Models\GrowthMonitoring;
+use App\Services\ZScoreCalculator;
 use Illuminate\Http\Request;
+use RuntimeException;
 
 class ReportController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, ZScoreCalculator $calculator)
     {
-        $stages = Stage::orderBy('order')->get();
+        $query = GrowthMonitoring::with(['child.user'])
+            ->latest('measurement_date');
 
-        $query = Assessment::with(['user', 'stage', 'results' => function ($q) {
-            $q->orderByDesc('cf_value')->with('recommendation');
-        }])->latest('submitted_at');
-
-        // Filter opsional: per Level
-        if ($request->filled('stage_id')) {
-            $query->where('stage_id', $request->stage_id);
+        // Filter periode pemeriksaan
+        if ($request->filled('start_date')) {
+            $query->whereDate(
+                'measurement_date',
+                '>=',
+                $request->start_date
+            );
         }
 
-        // Filter opsional: cari nama siswa
-        if ($request->filled('search')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%');
-            });
+        if ($request->filled('end_date')) {
+            $query->whereDate(
+                'measurement_date',
+                '<=',
+                $request->end_date
+            );
         }
 
-        $assessments = $query->paginate(15)->withQueryString();
+        // Ambil data pemantauan
+        $monitorings = $query->get();
 
-        return view('admin.reports.index', compact('assessments', 'stages'));
-    }
+        $results = [];
+        $categories = [
+            'Normal' => 0,
+            'Pendek (Stunting)' => 0,
+            'Sangat Pendek (Stunting Berat)' => 0,
+            'Perlu Verifikasi' => 0,
+            'Tinggi' => 0,
+            'Tidak dapat dihitung' => 0,
+        ];
 
-    public function show(Assessment $assessment)
-    {
-        $assessment->load(['user', 'stage', 'results.recommendation']);
+        foreach ($monitorings as $monitoring) {
+            try {
+                $calculation = $calculator->calculate($monitoring);
+                $category = $calculation['category'];
+            } catch (RuntimeException $exception) {
+                $calculation = [
+                    'z_score' => null,
+                    'category' => 'Tidak dapat dihitung',
+                ];
 
-        $answers = \App\Models\AssessmentAnswer::where('assessment_id', $assessment->id)
-            ->with(['criterion.category', 'criterionValue'])
-            ->get()
-            ->sortBy(fn($a) => $a->criterion->order ?? 0);
-
-        $breakdown = $answers->map(function ($answer) {
-            $criterion = $answer->criterion;
-            $value = $answer->criterionValue;
-
-            if ($criterion->input_type === 'likert') {
-                $rules = \App\Models\CriterionCfRule::where('criterion_id', $criterion->id)
-                    ->with('recommendation')->get();
-            } else {
-                $rules = \App\Models\CfRule::where('criterion_value_id', $value->id)
-                    ->with('recommendation')->get();
+                $category = 'Tidak dapat dihitung';
             }
 
-            return [
-                'criterion' => $criterion,
-                'value' => $value,
-                'rules' => $rules,
+            $categories[$category]++;
+
+            $results[] = [
+                'monitoring' => $monitoring,
+                'calculation' => $calculation,
             ];
-        });
+        }
 
-        return view('admin.reports.show', compact('assessment', 'answers', 'breakdown'));
-    }
-
-    public function destroy(Assessment $assessment)
-    {
-        $assessment->delete(); // cascade otomatis hapus assessment_answers & assessment_results terkait
-
-        return back()->with('success', 'Riwayat pengisian berhasil dihapus.');
-    }
-
-    public function destroyEmpty()
-    {
-        $emptyIds = Assessment::whereDoesntHave('results')->pluck('id');
-        Assessment::whereIn('id', $emptyIds)->delete();
-
-        return back()->with('success', "{$emptyIds->count()} riwayat kosong berhasil dibersihkan.");
+        return view('admin.reports.index', [
+            'results' => $results,
+            'totalChildren' => Child::count(),
+            'totalMonitorings' => $monitorings->count(),
+            'categories' => $categories,
+        ]);
     }
 }

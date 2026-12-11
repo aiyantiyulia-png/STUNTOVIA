@@ -13,7 +13,10 @@
                 (theme === 'system' &&
                 window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            document.documentElement.setAttribute(
+                'data-theme',
+                dark ? 'dark' : 'light'
+            );
         })();
     </script>
 
@@ -260,20 +263,49 @@
             display: flex;
             flex-direction: column;
             gap: 5px;
-            padding: 12px 10px;
-            margin-top: 5px;
+            padding: 0;
+            margin: 6px 0;
             border-top: 1px solid #edf1ed;
+            border-bottom: 1px solid #edf1ed;
         }
 
         .theme-menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            padding: 11px 12px;
+            margin: 0;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
             color: #52665a;
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 5px;
-            padding-left: 3px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 400;
+            text-align: left;
+            cursor: pointer;
+            transition: .2s;
         }
 
-        .theme-menu button {
+        .theme-menu-title:hover {
+            background: #e8f2e9;
+            color: #315c43;
+        }
+
+        .theme-options {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 0 0 8px;
+        }
+
+        .theme-options[hidden] {
+            display: none !important;
+        }
+
+        .theme-options button {
             display: flex;
             align-items: center;
             gap: 10px;
@@ -289,8 +321,8 @@
             transition: .2s;
         }
 
-        .theme-menu button:hover,
-        .theme-menu button.selected {
+        .theme-options button:hover,
+        .theme-options button.selected {
             background: #e8f2e9;
             color: #315c43;
         }
@@ -464,8 +496,7 @@
         }
 
         html[data-theme="dark"] .profile-menu-header,
-        html[data-theme="dark"] .profile-menu form,
-        html[data-theme="dark"] .theme-menu {
+        html[data-theme="dark"] .profile-menu form {
             border-color: #354b3c;
         }
 
@@ -479,18 +510,27 @@
         }
 
         html[data-theme="dark"] .profile-menu a:hover,
-        html[data-theme="dark"] .profile-menu form button:hover,
-        html[data-theme="dark"] .theme-menu button:hover,
-        html[data-theme="dark"] .theme-menu button.selected {
+        html[data-theme="dark"] .profile-menu form button:hover {
             background: #304738;
             color: #fff;
+        }
+
+        html[data-theme="dark"] .theme-menu {
+            border-color: #354b3c;
         }
 
         html[data-theme="dark"] .theme-menu-title {
             color: #c5d8c9;
         }
 
-        html[data-theme="dark"] .theme-menu button {
+        html[data-theme="dark"] .theme-menu-title:hover,
+        html[data-theme="dark"] .theme-options button:hover,
+        html[data-theme="dark"] .theme-options button.selected {
+            background: #304738;
+            color: #fff;
+        }
+
+        html[data-theme="dark"] .theme-options button {
             color: #b5c7b9;
         }
 
@@ -817,7 +857,9 @@
             </div>
 
             <div class="profile-dropdown">
-                <button type="button" class="profile"
+
+                <button type="button"
+                        class="profile"
                         onclick="toggleProfileMenu()">
                     <span class="profile-icon">👤</span>
                     <span>{{ Auth::user()->name }}</span>
@@ -825,42 +867,69 @@
                 </button>
 
                 <div class="profile-menu" id="profileMenu">
+
                     <div class="profile-menu-header">
                         <strong>{{ Auth::user()->name }}</strong>
                         <small>{{ Auth::user()->email }}</small>
                     </div>
 
-                    <a href="{{ route('user.profil') }}">👤 Profil Saya</a>
-                    <a href="{{ route('user.profil.pengaturan') }}">⚙️ Pengaturan Akun</a>
+                    <a href="{{ route('user.profil') }}">
+                        👤 Profil Saya
+                    </a>
 
+                    <a href="{{ route('user.profil.pengaturan') }}">
+                        ⚙️ Pengaturan Akun
+                    </a>
+
+                    {{-- THEME MENU --}}
                     <div class="theme-menu">
-                        <div class="theme-menu-title">🎨 Tema Tampilan</div>
 
-                        <button type="button" data-theme-choice="light"
-                                onclick="setTheme('light')">
-                            <span>☀️</span>
-                            <span>Mode Terang</span>
+                        <button type="button"
+                                class="theme-menu-title"
+                                onclick="toggleThemeOptions()"
+                                aria-expanded="false"
+                                aria-controls="themeOptions">
+                            <span>🎨 Tema Tampilan</span>
+                            <span id="themeArrow">⌄</span>
                         </button>
 
-                        <button type="button" data-theme-choice="dark"
-                                onclick="setTheme('dark')">
-                            <span>🌙</span>
-                            <span>Mode Gelap</span>
-                        </button>
+                        <div class="theme-options"
+                             id="themeOptions"
+                             hidden>
 
-                        <button type="button" data-theme-choice="system"
-                                onclick="setTheme('system')">
-                            <span>💻</span>
-                            <span>Ikuti Sistem</span>
-                        </button>
+                            <button type="button"
+                                    data-theme-choice="light"
+                                    onclick="setTheme('light')">
+                                <span>☀️</span>
+                                <span>Mode Terang</span>
+                            </button>
+
+                            <button type="button"
+                                    data-theme-choice="dark"
+                                    onclick="setTheme('dark')">
+                                <span>🌙</span>
+                                <span>Mode Gelap</span>
+                            </button>
+
+                            <button type="button"
+                                    data-theme-choice="system"
+                                    onclick="setTheme('system')">
+                                <span>💻</span>
+                                <span>Ikuti Sistem</span>
+                            </button>
+
+                        </div>
                     </div>
 
-                    <a href="{{ route('user.accounts') }}">🔄 Ganti Akun</a>
+                    <a href="{{ route('user.accounts') }}">
+                        🔄 Ganti Akun
+                    </a>
 
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit">↪ Keluar</button>
                     </form>
+
                 </div>
             </div>
         </div>
@@ -872,6 +941,7 @@
     </main>
 
     <script>
+        /* PROFILE MENU */
         function toggleProfileMenu() {
             const menu = document.getElementById('profileMenu');
             menu.classList.toggle('show');
@@ -886,6 +956,7 @@
             }
         });
 
+        /* SAVE CURRENT ACCOUNT */
         function saveCurrentAccount() {
             const accounts = JSON.parse(
                 localStorage.getItem('stuntovia-accounts') || '[]'
@@ -914,6 +985,23 @@
 
         saveCurrentAccount();
 
+        /* TOGGLE THEME OPTIONS */
+        function toggleThemeOptions() {
+            const options = document.getElementById('themeOptions');
+            const button = document.querySelector('.theme-menu-title');
+            const arrow = document.getElementById('themeArrow');
+
+            options.hidden = !options.hidden;
+
+            button.setAttribute(
+                'aria-expanded',
+                String(!options.hidden)
+            );
+
+            arrow.textContent = options.hidden ? '⌄' : '⌃';
+        }
+
+        /* APPLY THEME */
         function applyTheme() {
             const savedTheme =
                 localStorage.getItem('stuntovia-theme') || 'light';
@@ -935,18 +1023,32 @@
             });
         }
 
+        /* SET THEME */
         function setTheme(theme) {
             localStorage.setItem('stuntovia-theme', theme);
             applyTheme();
         }
 
-        window.matchMedia('(prefers-color-scheme: dark)')
-            .addEventListener('change', function() {
+        /* FOLLOW SYSTEM THEME */
+        const systemTheme = window.matchMedia(
+            '(prefers-color-scheme: dark)'
+        );
+
+        if (systemTheme.addEventListener) {
+            systemTheme.addEventListener('change', function() {
                 if (localStorage.getItem('stuntovia-theme') === 'system') {
                     applyTheme();
                 }
             });
+        } else {
+            systemTheme.addListener(function() {
+                if (localStorage.getItem('stuntovia-theme') === 'system') {
+                    applyTheme();
+                }
+            });
+        }
 
+        /* INITIALIZE THEME */
         applyTheme();
     </script>
 
